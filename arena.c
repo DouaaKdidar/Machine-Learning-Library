@@ -103,8 +103,11 @@ b32 plat_mem_decommit(void* ptr, u64 size){
 #endif
 
 int main(){
-    mem_arena* perm_arena = arena_create(MiB(1)); 
+    //mem_arena* perm_arena = arena_create(MiB(1)); 
     
 
-    arena_destroy(perm_arena); 
+    //arena_destroy(perm_arena); 
 }
+
+
+

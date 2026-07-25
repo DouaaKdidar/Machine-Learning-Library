@@ -1,4 +1,11 @@
+#define _CRT_SECURE_NO_WARNINGS
+
 #include<stdlib.h>
+#include<stdio.h>
+#include<math.h>
+
+#include"arena.h"
+
 
 #include "lin_alg.h"
 
@@ -13,17 +20,35 @@ matrix* mat_create(mem_arena* arena , u32 rows , u32 cols){
     return mat; 
 }
 
+matrix* mat_load(mem_arena* arena , u32 rows , u32 cols , const char* filename){
+    matrix* mat = mat_create(arena, rows , cols); 
+
+    FILE* f = fopen(filename , "rb"); 
+
+    fseek(f , 0 , SEEK_END); 
+    u64 size = ftell(f); 
+    fseek(f , 0 , SEEK_SET); 
+
+    size = MIN(size , sizeof(f32) * rows * cols); 
+
+    fread(mat->data , 1 , size , f); 
+
+    fclose(f); 
+
+    return mat; 
+}
+
 b32 check_same_dim(matrix* a , matrix* b){
     return !(a->rows != b->rows || a->cols != b->cols); 
 }
 
 void mat_clear(matrix* mat){
-    mem_set(mat->data , 0 , sizeof(f32) * (u64)mat-> rows * mat-> cols); 
+    memset(mat->data , 0 , sizeof(f32) * (u64)mat-> rows * mat-> cols); 
 }
 b32 mat_copy(matrix* dst, matrix* src){
     if(dst->cols != src->cols || dst -> rows != src->rows) return false;
 
-    mem_copy(dst->data , src->data , sizeof(f32) * (u64)dst->rows * dst -> cols); 
+    memcpy(dst->data , src->data , sizeof(f32) * (u64)dst->rows * dst -> cols); 
 }
 
 void mat_fill(matrix* mat , f32 x ){
@@ -211,3 +236,54 @@ b32 mat_relu_add_grad(matrix* out , const matrix* in);
 b32 mat_softmax_add_gard(matrix* out , const matrix* softmax_out); 
 //p expected (label , true value) , q is the output of the current model 
 b32 mat_cross_entropy_add_grad(matrix* out , const matrix* p , const matrix* q); 
+
+int main(void){
+    mem_arena* perm_arena = arena_create(GiB(1) , MiB(1)); 
+
+    matrix* train_images = mat_load(perm_arena , 60000 , 784 , "train_images.mat"); 
+
+    matrix* test_images = mat_load(perm_arena , 10000 , 784 , "test_images.mat"); 
+
+    matrix* train_labels = mat_create(perm_arena, 60000  , 10); 
+
+    matrix* test_labels = mat_create(perm_arena , 10000 , 10); 
+
+    {
+        matrix* train_labels_file = mat_load(perm_arena , 60000 ,  1 , "train_labels.mat"); 
+        matrix* test_labels_file = mat_load(perm_arena, 10000 , 1 , "test_labels.mat" ); 
+
+        for(u32 i = 1; i < 60000 ; i++){
+            u32 num = train_labels_file->data[i]; 
+            train_labels->data[i * 10 + num ] = 1.0f; 
+        }
+         
+        for(u32 i = 1; i < 60000 ; i++){
+            u32 num = test_labels_file->data[i]; 
+            test_labels->data[i * 10 + num ] = 1.0f; 
+        }
+    }
+
+    draw_mnist_digit(train_images->data); 
+
+    for(u32 i = 0 ; i  < 20 ; i++){
+        printf("%.0f" ,  train_labels->data[i]); 
+    }
+    printf("\n"); 
+    
+    arena_destroy(perm_arena); 
+
+    return 0; 
+}
+
+//the mnist images are 28 by 28 pixels 
+void  draw_mnist_digit(f32* data){
+    for(u32 y = 0 ; y < 28  ; y++){
+        for(u32 x = 0 ; x < 28 ; x++){
+            f32 num = data[x + y * 28 ]; 
+            u32 col = 232 + (u32)(num * 24); 
+            printf("\x1b[48;5; %dm " , col); 
+        }
+        printf("\n"); 
+    }
+    printf("\x1b[0n"); 
+}
