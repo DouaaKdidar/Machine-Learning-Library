@@ -34,8 +34,11 @@ typedef struct {
    u64 reserve_size, commit_size, pos, commit_pos;  
 }mem_arena; 
 
+typedef struct {
+   mem_arena arena
+}mem_arena_temp; 
 
-//function to create and destroy an arena
+//function to create and destroy an arena, ie commit , flush the commit of the arena
 mem_arena* arena_create(u64 reserve_size, u64 commit_size); 
 void arena_destroy(mem_arena* arena); 
 //function to allocate memory , the arena is a stack

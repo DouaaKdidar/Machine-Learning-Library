@@ -1,7 +1,4 @@
 
-
-
-
 #include "lin_alg.h"
 
 //represents a model flag
@@ -31,7 +28,7 @@ typedef enum {
     MV_OP_SUB, 
     MV_OP_MATMUL, 
     MV_OP_CROSS_ENTROPY, 
-} model_var_ops; 
+} model_var_op; 
 
 #define MODEL_VAR_MAX_INPUTS 2
 #define MV_NUM_INPUTS(op)  ((op)  , _MV_OP_UNARY_START ?  0  : ((op) < _MV_OP_BINARY_START)? 1 : 2)
@@ -41,9 +38,15 @@ typedef struct{
     u32 flags, index;
     matrix* val , grad;
     
-    model_var_ops op ; 
+    model_var_op op ; 
     struct model_var* inputs[2]; 
 } model_var; 
+
+typedef struct {
+    model_var** vars; 
+    u32 size; 
+
+}model_program; 
 
 typedef struct {
     u32 num_vars; 
