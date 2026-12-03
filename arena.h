@@ -1,3 +1,6 @@
+#ifndef ARENA_H
+#define ARENA_H
+
 #include<stdio.h>
 #include<stdlib.h>
 #include<stdint.h>
@@ -66,3 +69,5 @@ u32 plat_get_pagesize(void);
 #define PUSH_STRUCT_NZ(arena, T) ((T*)arena_push((arena), sizeof(T), true))
 #define PUSH_ARRAY(arena, T, n) ((T*)arena_push((arena), (sizeof(T) * (n)), false))
 #define PUSH_ARRAY_NZ(arena, T, n) ((T*)arena_push((arena), (sizeof(T) * (n)), true))
+
+#endif
